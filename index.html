@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>G EFFECTOR</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Orbitron:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --border: #2a2a2a;
+    --accent: #ff2d2d;
+    --accent-glow: #ff2d2d80;
+    --yellow: #ffd600;
+    --cyan: #00e5ff;
+    --text: #e0e0e0;
+    --text-dim: #666;
+    --knob-size: 100px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* === HEADER === */
+  .header {
+    text-align: center;
+    padding: 24px 16px 8px;
+    position: relative;
+  }
+
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  .logo {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: 42px;
+    letter-spacing: 8px;
+    background: linear-gradient(180deg, #fff 0%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+    filter: drop-shadow(0 0 20px var(--accent-glow));
+    line-height: 1.1;
+  }
+
+  .subtitle {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    letter-spacing: 6px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  /* === MAIN BUTTON === */
+  .power-section {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px 16px;
+  }
+
+  .power-btn {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 3px solid var(--border);
+    background: radial-gradient(circle at 40% 35%, #222, #0a0a0a);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    position: relative;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .power-btn::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+  }
+
+  .power-btn.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 40px var(--accent-glow), inset 0 0 30px rgba(255, 45, 45, 0.1);
+  }
+
+  .power-btn.active::before {
+    border-color: var(--accent);
+    animation: pulse-ring 2s infinite;
+  }
+
+  @keyframes pulse-ring {
+    0%, 100% { transform: scale(1); opacity: 0.6; }
+    50% { transform: scale(1.08); opacity: 0.2; }
+  }
+
+  .power-icon {
+    width: 44px;
+    height: 44px;
+    stroke: var(--text-dim);
+    stroke-width: 2.5;
+    fill: none;
+    transition: all 0.3s ease;
+  }
+
+  .power-btn.active .power-icon {
+    stroke: var(--accent);
+    filter: drop-shadow(0 0 8px var(--accent));
+  }
+
+  .power-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--text-dim);
+    text-align: center;
+    margin-top: 10px;
+    transition: color 0.3s ease;
+  }
+
+  .power-label.active {
+    color: var(--accent);
+  }
+
+  /* === VISUALIZER === */
+  .visualizer-container {
+    padding: 0 16px;
+    margin-bottom: 16px;
+  }
+
+  .visualizer-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    height: 80px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .visualizer-box canvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  .visualizer-label {
+    position: absolute;
+    top: 6px;
+    left: 10px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 8px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    opacity: 0.5;
+  }
+
+  /* === EFFECT KNOBS === */
+  .effects-panel {
+    padding: 16px;
+  }
+
+  .panel-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--text-dim);
+    margin-bottom: 16px;
+    padding-left: 4px;
+  }
+
+  .knobs-row {
+    display: flex;
+    justify-content: space-around;
+    gap: 8px;
+  }
+
+  .knob-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+  }
+
+  .knob-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .knob-label.distortion { color: var(--accent); }
+  .knob-label.reverb { color: var(--cyan); }
+  .knob-label.delay { color: var(--yellow); }
+
+  .knob-wrapper {
+    position: relative;
+    width: var(--knob-size);
+    height: var(--knob-size);
+  }
+
+  .knob-svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-135deg);
+  }
+
+  .knob-track {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 6;
+    stroke-linecap: round;
+  }
+
+  .knob-fill {
+    fill: none;
+    stroke-width: 6;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.05s ease;
+  }
+
+  .knob-fill.distortion { stroke: var(--accent); filter: drop-shadow(0 0 4px var(--accent-glow)); }
+  .knob-fill.reverb { stroke: var(--cyan); filter: drop-shadow(0 0 4px rgba(0,229,255,0.5)); }
+  .knob-fill.delay { stroke: var(--yellow); filter: drop-shadow(0 0 4px rgba(255,214,0,0.5)); }
+
+  .knob-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #333, #1a1a1a);
+    border: 1px solid #444;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .knob-value {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .knob-value.distortion { color: var(--accent); }
+  .knob-value.reverb { color: var(--cyan); }
+  .knob-value.delay { color: var(--yellow); }
+
+  /* === SUB CONTROLS === */
+  .sub-controls {
+    padding: 8px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+  }
+
+  .slider-name {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    min-width: 80px;
+  }
+
+  .slider-track {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    position: relative;
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  .slider-fill {
+    height: 100%;
+    border-radius: 2px;
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+
+  .slider-fill.accent { background: var(--accent); }
+  .slider-fill.cyan { background: var(--cyan); }
+  .slider-fill.yellow { background: var(--yellow); }
+
+  .slider-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    border: 2px solid #fff;
+    cursor: grab;
+  }
+
+  .slider-thumb.accent { background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+  .slider-thumb.cyan { background: var(--cyan); box-shadow: 0 0 8px rgba(0,229,255,0.5); }
+  .slider-thumb.yellow { background: var(--yellow); box-shadow: 0 0 8px rgba(255,214,0,0.5); }
+
+  .slider-val {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    min-width: 36px;
+    text-align: right;
+  }
+
+  /* === OUTPUT MONITOR === */
+  .monitor-toggle {
+    display: flex;
+    justify-content: center;
+    padding: 8px 16px 16px;
+    gap: 12px;
+  }
+
+  .toggle-btn {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    letter-spacing: 2px;
+    padding: 8px 20px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.3s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .toggle-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 12px var(--accent-glow);
+  }
+
+  /* === FOOTER === */
+  .footer {
+    text-align: center;
+    padding: 16px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 8px;
+    letter-spacing: 3px;
+    color: var(--text-dim);
+    opacity: 0.3;
+  }
+
+  /* === STATUS === */
+  .status-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    z-index: 100;
+  }
+
+  .status-bar.active {
+    background: var(--accent);
+    animation: status-pulse 1.5s ease infinite;
+  }
+
+  @keyframes status-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* === MOBILE === */
+  @media (max-width: 400px) {
+    .logo { font-size: 34px; letter-spacing: 5px; }
+    --knob-size: 80px;
+    .knob-wrapper { width: 80px; height: 80px; }
+    .knob-center { width: 40px; height: 40px; }
+    .knob-value { font-size: 12px; }
+  }
+
+  /* === PERMISSION OVERLAY === */
+  .permission-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.92);
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding: 32px;
+    text-align: center;
+    opacity: 1;
+    transition: opacity 0.5s;
+  }
+
+  .permission-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .permission-overlay .logo {
+    font-size: 36px;
+  }
+
+  .permission-msg {
+    color: var(--text-dim);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .permission-btn {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    letter-spacing: 3px;
+    padding: 14px 40px;
+    border-radius: 30px;
+    border: 2px solid var(--accent);
+    background: transparent;
+    color: var(--accent);
+    cursor: pointer;
+    transition: all 0.3s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .permission-btn:active {
+    background: var(--accent);
+    color: #000;
+  }
+
+  .error-msg {
+    color: var(--accent);
+    font-size: 13px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- Permission Overlay -->
+<div class="permission-overlay" id="permOverlay">
+  <div class="logo">G EFFECTOR</div>
+  <p class="permission-msg">マイクを使って<br>あのジャイアン・サウンドを再現。<br>歪み・残響・遅延エフェクト搭載。</p>
+  <button class="permission-btn" id="startBtn">START</button>
+  <p class="error-msg" id="errorMsg"></p>
+</div>
+
+<!-- Status Bar -->
+<div class="status-bar" id="statusBar"></div>
+
+<!-- Header -->
+<div class="header">
+  <div class="logo">G EFFECTOR</div>
+  <div class="subtitle">VOICE DESTROYER UNIT</div>
+</div>
+
+<!-- Power Button -->
+<div class="power-section">
+  <div>
+    <div class="power-btn" id="powerBtn">
+      <svg class="power-icon" viewBox="0 0 24 24">
+        <path d="M12 2v10"/>
+        <path d="M18.36 6.64A9 9 0 1 1 5.64 6.64"/>
+      </svg>
+    </div>
+    <div class="power-label" id="powerLabel">STANDBY</div>
+  </div>
+</div>
+
+<!-- Visualizer -->
+<div class="visualizer-container">
+  <div class="visualizer-box">
+    <span class="visualizer-label">WAVEFORM</span>
+    <canvas id="vizCanvas"></canvas>
+  </div>
+</div>
+
+<!-- Effect Knobs -->
+<div class="effects-panel">
+  <div class="panel-title">EFFECT LEVEL</div>
+  <div class="knobs-row">
+    <div class="knob-group">
+      <div class="knob-label distortion">DIST</div>
+      <div class="knob-wrapper" data-param="distortion" data-value="60">
+        <svg class="knob-svg" viewBox="0 0 100 100">
+          <circle class="knob-track" cx="50" cy="50" r="42" stroke-dasharray="198" stroke-dashoffset="66"/>
+          <circle class="knob-fill distortion" cx="50" cy="50" r="42" stroke-dasharray="198" stroke-dashoffset="66"/>
+        </svg>
+        <div class="knob-center"><span class="knob-value distortion">60</span></div>
+      </div>
+    </div>
+    <div class="knob-group">
+      <div class="knob-label reverb">REVERB</div>
+      <div class="knob-wrapper" data-param="reverb" data-value="50">
+        <svg class="knob-svg" viewBox="0 0 100 100">
+          <circle class="knob-track" cx="50" cy="50" r="42" stroke-dasharray="198" stroke-dashoffset="66"/>
+          <circle class="knob-fill reverb" cx="50" cy="50" r="42" stroke-dasharray="198" stroke-dashoffset="66"/>
+        </svg>
+        <div class="knob-center"><span class="knob-value reverb">50</span></div>
+      </div>
+    </div>
+    <div class="knob-group">
+      <div class="knob-label delay">DELAY</div>
+      <div class="knob-wrapper" data-param="delay" data-value="40">
+        <svg class="knob-svg" viewBox="0 0 100 100">
+          <circle class="knob-track" cx="50" cy="50" r="42" stroke-dasharray="198" stroke-dashoffset="66"/>
+          <circle class="knob-fill delay" cx="50" cy="50" r="42" stroke-dasharray="198" stroke-dashoffset="66"/>
+        </svg>
+        <div class="knob-center"><span class="knob-value delay">40</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Sub Controls -->
+<div class="sub-controls">
+  <div class="slider-row">
+    <span class="slider-name">DELAY TIME</span>
+    <div class="slider-track" data-param="delayTime" data-value="0.35" data-min="0.05" data-max="1.0">
+      <div class="slider-fill yellow" style="width:33%"></div>
+      <div class="slider-thumb yellow" style="left:33%"></div>
+    </div>
+    <span class="slider-val" style="color:var(--yellow)">350ms</span>
+  </div>
+  <div class="slider-row">
+    <span class="slider-name">FEEDBACK</span>
+    <div class="slider-track" data-param="feedback" data-value="0.4" data-min="0" data-max="0.85">
+      <div class="slider-fill cyan" style="width:47%"></div>
+      <div class="slider-thumb cyan" style="left:47%"></div>
+    </div>
+    <span class="slider-val" style="color:var(--cyan)">40%</span>
+  </div>
+  <div class="slider-row">
+    <span class="slider-name">OUTPUT</span>
+    <div class="slider-track" data-param="output" data-value="0.7" data-min="0" data-max="1.0">
+      <div class="slider-fill accent" style="width:70%"></div>
+      <div class="slider-thumb accent" style="left:70%"></div>
+    </div>
+    <span class="slider-val" style="color:var(--accent)">70%</span>
+  </div>
+</div>
+
+<!-- Monitor Toggle -->
+<div class="monitor-toggle">
+  <button class="toggle-btn active" id="monitorBtn">🎧 MONITOR ON</button>
+  <button class="toggle-btn" id="bypassBtn">BYPASS</button>
+</div>
+
+<div class="footer">VOICE DESTROYER UNIT v1.0</div>
+
+<script>
+// ========== AUDIO ENGINE ==========
+let audioCtx, micStream, sourceNode;
+let distortionNode, reverbNode, delayNode, feedbackNode, dryGain, wetGain, delayWet, outputGain;
+let analyser, bypassGain;
+let isRunning = false;
+let isBypassed = false;
+let monitorOn = true;
+
+// Params
+const params = {
+  distortion: 60,
+  reverb: 50,
+  delay: 40,
+  delayTime: 0.35,
+  feedback: 0.4,
+  output: 0.7,
+};
+
+// Create distortion curve
+function makeDistortionCurve(amount) {
+  const k = amount * 4;
+  const samples = 44100;
+  const curve = new Float32Array(samples);
+  for (let i = 0; i < samples; i++) {
+    const x = (i * 2) / samples - 1;
+    curve[i] = ((3 + k) * x * 20 * (Math.PI / 180)) / (Math.PI + k * Math.abs(x));
+  }
+  return curve;
+}
+
+// Create impulse response for reverb
+function createReverbIR(ctx, duration = 2.5, decay = 3.0) {
+  const rate = ctx.sampleRate;
+  const length = rate * duration;
+  const impulse = ctx.createBuffer(2, length, rate);
+  for (let ch = 0; ch < 2; ch++) {
+    const data = impulse.getChannelData(ch);
+    for (let i = 0; i < length; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, decay);
+    }
+  }
+  return impulse;
+}
+
+async function initAudio() {
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  } catch (e) {
+    throw new Error('マイクのアクセスが拒否されました');
+  }
+
+  sourceNode = audioCtx.createMediaStreamSource(micStream);
+
+  // Distortion
+  distortionNode = audioCtx.createWaveShaper();
+  distortionNode.curve = makeDistortionCurve(params.distortion);
+  distortionNode.oversample = '4x';
+
+  // Reverb
+  reverbNode = audioCtx.createConvolver();
+  reverbNode.buffer = createReverbIR(audioCtx);
+
+  // Delay
+  delayNode = audioCtx.createDelay(2.0);
+  delayNode.delayTime.value = params.delayTime;
+  feedbackNode = audioCtx.createGain();
+  feedbackNode.gain.value = params.feedback;
+
+  // Wet/Dry for reverb
+  dryGain = audioCtx.createGain();
+  dryGain.gain.value = 0.5;
+  wetGain = audioCtx.createGain();
+  wetGain.gain.value = params.reverb / 100;
+
+  // Delay wet
+  delayWet = audioCtx.createGain();
+  delayWet.gain.value = params.delay / 100;
+
+  // Output
+  outputGain = audioCtx.createGain();
+  outputGain.gain.value = params.output;
+
+  // Bypass
+  bypassGain = audioCtx.createGain();
+  bypassGain.gain.value = 0; // muted until power on
+
+  // Analyser
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 2048;
+
+  // === SIGNAL CHAIN ===
+  // Source -> Distortion -> [dry + reverb wet] -> delay -> output
+  sourceNode.connect(distortionNode);
+
+  // Dry path
+  distortionNode.connect(dryGain);
+  dryGain.connect(outputGain);
+
+  // Reverb path
+  distortionNode.connect(reverbNode);
+  reverbNode.connect(wetGain);
+  wetGain.connect(outputGain);
+
+  // Delay (from output, feeding back)
+  outputGain.connect(delayNode);
+  delayNode.connect(feedbackNode);
+  feedbackNode.connect(delayNode); // feedback loop
+  delayNode.connect(delayWet);
+  delayWet.connect(outputGain);
+
+  // Final output
+  outputGain.connect(bypassGain);
+  bypassGain.connect(analyser);
+  analyser.connect(audioCtx.destination);
+}
+
+function updateDistortion() {
+  if (!distortionNode) return;
+  distortionNode.curve = makeDistortionCurve(params.distortion);
+}
+
+function updateReverb() {
+  if (!wetGain) return;
+  wetGain.gain.setTargetAtTime(params.reverb / 100, audioCtx.currentTime, 0.02);
+}
+
+function updateDelay() {
+  if (!delayWet) return;
+  delayWet.gain.setTargetAtTime(params.delay / 100, audioCtx.currentTime, 0.02);
+}
+
+function updateDelayTime() {
+  if (!delayNode) return;
+  delayNode.delayTime.setTargetAtTime(params.delayTime, audioCtx.currentTime, 0.02);
+}
+
+function updateFeedback() {
+  if (!feedbackNode) return;
+  feedbackNode.gain.setTargetAtTime(params.feedback, audioCtx.currentTime, 0.02);
+}
+
+function updateOutput() {
+  if (!outputGain) return;
+  outputGain.gain.setTargetAtTime(params.output, audioCtx.currentTime, 0.02);
+}
+
+// ========== VISUALIZER ==========
+const canvas = document.getElementById('vizCanvas');
+const ctx2d = canvas.getContext('2d');
+let animId;
+
+function resizeCanvas() {
+  const box = canvas.parentElement;
+  canvas.width = box.clientWidth * 2;
+  canvas.height = box.clientHeight * 2;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+function drawVisualizer() {
+  animId = requestAnimationFrame(drawVisualizer);
+  const w = canvas.width, h = canvas.height;
+  ctx2d.fillStyle = '#141414';
+  ctx2d.fillRect(0, 0, w, h);
+
+  if (!analyser) return;
+
+  const bufLen = analyser.frequencyBinCount;
+  const data = new Uint8Array(bufLen);
+  analyser.getByteTimeDomainData(data);
+
+  ctx2d.lineWidth = 2;
+  ctx2d.strokeStyle = isRunning ? '#ff2d2d' : '#333';
+  ctx2d.beginPath();
+
+  const sliceW = w / bufLen;
+  let x = 0;
+  for (let i = 0; i < bufLen; i++) {
+    const v = data[i] / 128.0;
+    const y = (v * h) / 2;
+    if (i === 0) ctx2d.moveTo(x, y);
+    else ctx2d.lineTo(x, y);
+    x += sliceW;
+  }
+  ctx2d.lineTo(w, h / 2);
+  ctx2d.stroke();
+
+  // Glow effect when active
+  if (isRunning) {
+    ctx2d.shadowBlur = 0;
+    ctx2d.lineWidth = 4;
+    ctx2d.strokeStyle = 'rgba(255,45,45,0.15)';
+    ctx2d.beginPath();
+    x = 0;
+    for (let i = 0; i < bufLen; i++) {
+      const v = data[i] / 128.0;
+      const y = (v * h) / 2;
+      if (i === 0) ctx2d.moveTo(x, y);
+      else ctx2d.lineTo(x, y);
+      x += sliceW;
+    }
+    ctx2d.stroke();
+  }
+}
+drawVisualizer();
+
+// ========== KNOB INTERACTION ==========
+document.querySelectorAll('.knob-wrapper').forEach(knob => {
+  const param = knob.dataset.param;
+  let startY, startVal;
+
+  function onStart(e) {
+    e.preventDefault();
+    const y = e.touches ? e.touches[0].clientY : e.clientY;
+    startY = y;
+    startVal = parseInt(knob.dataset.value);
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onEnd);
+    document.addEventListener('touchmove', onMove, { passive: false });
+    document.addEventListener('touchend', onEnd);
+  }
+
+  function onMove(e) {
+    e.preventDefault();
+    const y = e.touches ? e.touches[0].clientY : e.clientY;
+    const delta = (startY - y) * 0.5;
+    let val = Math.round(Math.max(0, Math.min(100, startVal + delta)));
+    knob.dataset.value = val;
+    params[param] = val;
+    updateKnobVisual(knob, val, param);
+
+    if (param === 'distortion') updateDistortion();
+    if (param === 'reverb') updateReverb();
+    if (param === 'delay') updateDelay();
+  }
+
+  function onEnd() {
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('mouseup', onEnd);
+    document.removeEventListener('touchmove', onMove);
+    document.removeEventListener('touchend', onEnd);
+  }
+
+  knob.addEventListener('mousedown', onStart);
+  knob.addEventListener('touchstart', onStart, { passive: false });
+
+  // Init visual
+  updateKnobVisual(knob, parseInt(knob.dataset.value), param);
+});
+
+function updateKnobVisual(knob, val, param) {
+  const fillCircle = knob.querySelector('.knob-fill');
+  const valueSpan = knob.querySelector('.knob-value');
+  // arc goes from 0 to 270 degrees, total dash = 198 (circumference * 270/360)
+  const maxArc = 132; // usable arc length
+  const offset = 66 + (132 - (val / 100) * 132);
+  fillCircle.setAttribute('stroke-dashoffset', offset);
+  valueSpan.textContent = val;
+}
+
+// ========== SLIDER INTERACTION ==========
+document.querySelectorAll('.slider-track').forEach(track => {
+  const param = track.dataset.param;
+  const min = parseFloat(track.dataset.min);
+  const max = parseFloat(track.dataset.max);
+  const fill = track.querySelector('.slider-fill');
+  const thumb = track.querySelector('.slider-thumb');
+  const valSpan = track.parentElement.querySelector('.slider-val');
+
+  function update(pct) {
+    pct = Math.max(0, Math.min(1, pct));
+    const val = min + pct * (max - min);
+    track.dataset.value = val;
+    params[param] = val;
+    fill.style.width = (pct * 100) + '%';
+    thumb.style.left = (pct * 100) + '%';
+
+    if (param === 'delayTime') {
+      valSpan.textContent = Math.round(val * 1000) + 'ms';
+      updateDelayTime();
+    } else if (param === 'feedback') {
+      valSpan.textContent = Math.round(val / max * 100) + '%';
+      updateFeedback();
+    } else if (param === 'output') {
+      valSpan.textContent = Math.round(val * 100) + '%';
+      updateOutput();
+    }
+  }
+
+  function getPos(e) {
+    const rect = track.getBoundingClientRect();
+    const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+    return x / rect.width;
+  }
+
+  function onStart(e) {
+    e.preventDefault();
+    update(getPos(e));
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onEnd);
+    document.addEventListener('touchmove', onMove, { passive: false });
+    document.addEventListener('touchend', onEnd);
+  }
+
+  function onMove(e) {
+    e.preventDefault();
+    update(getPos(e));
+  }
+
+  function onEnd() {
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('mouseup', onEnd);
+    document.removeEventListener('touchmove', onMove);
+    document.removeEventListener('touchend', onEnd);
+  }
+
+  track.addEventListener('mousedown', onStart);
+  track.addEventListener('touchstart', onStart, { passive: false });
+});
+
+// ========== POWER BUTTON ==========
+const powerBtn = document.getElementById('powerBtn');
+const powerLabel = document.getElementById('powerLabel');
+const statusBar = document.getElementById('statusBar');
+
+powerBtn.addEventListener('click', () => {
+  if (!audioCtx) return;
+
+  isRunning = !isRunning;
+
+  if (isRunning) {
+    bypassGain.gain.setTargetAtTime(monitorOn ? 1 : 0, audioCtx.currentTime, 0.02);
+    powerBtn.classList.add('active');
+    powerLabel.classList.add('active');
+    powerLabel.textContent = 'ACTIVE';
+    statusBar.classList.add('active');
+  } else {
+    bypassGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
+    powerBtn.classList.remove('active');
+    powerLabel.classList.remove('active');
+    powerLabel.textContent = 'STANDBY';
+    statusBar.classList.remove('active');
+  }
+});
+
+// ========== MONITOR / BYPASS ==========
+const monitorBtn = document.getElementById('monitorBtn');
+const bypassBtn = document.getElementById('bypassBtn');
+
+monitorBtn.addEventListener('click', () => {
+  monitorOn = !monitorOn;
+  monitorBtn.classList.toggle('active', monitorOn);
+  monitorBtn.textContent = monitorOn ? '🎧 MONITOR ON' : '🎧 MONITOR OFF';
+  if (isRunning && bypassGain) {
+    bypassGain.gain.setTargetAtTime(monitorOn ? 1 : 0, audioCtx.currentTime, 0.02);
+  }
+});
+
+bypassBtn.addEventListener('click', () => {
+  isBypassed = !isBypassed;
+  bypassBtn.classList.toggle('active', isBypassed);
+  if (distortionNode) {
+    if (isBypassed) {
+      distortionNode.curve = null;
+      wetGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.02);
+      delayWet.gain.setTargetAtTime(0, audioCtx.currentTime, 0.02);
+    } else {
+      updateDistortion();
+      updateReverb();
+      updateDelay();
+    }
+  }
+});
+
+// ========== START ==========
+document.getElementById('startBtn').addEventListener('click', async () => {
+  try {
+    await initAudio();
+    document.getElementById('permOverlay').classList.add('hidden');
+  } catch (e) {
+    document.getElementById('errorMsg').textContent = e.message;
+    document.getElementById('errorMsg').style.display = 'block';
+  }
+});
+</script>
+</body>
+</html>
